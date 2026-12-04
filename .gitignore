@@ -111,3 +111,6 @@ tmp/
 
 # nabblockly subdirectory
 /nabblockly/
+
+# Compound Engineering scratch space
+.context/compound-engineering/
