@@ -8,6 +8,15 @@
     <div class="card-body">
         <p>{% trans "The " %}<a class="help-link" href='/help/airquality' target='_blank' title='{% trans "The air quality visual animations" %}'>{% trans "visual animation" %}</a>{% trans " displays air quality information based on the location selected for Weather. You can select the type of information you want : Aggregate index (AQI) or just particulate matter (PM 2.5)." %}</p>
       <p>{% trans "You can also " %}<a class="help-link" href='/help/#asr' target='_blank' title='{% trans "Speech recognition" %}'>{% trans "ask your rabbit" %}</a>{% blocktrans %} by saying such things as <q>What is the air quality today ?</q>.{% endblocktrans %}</p>
+      <p>{% trans "Air quality data is provided by aqicn.org, which requires a free personal API token: " %}<a class="help-link" href='https://aqicn.org/data-platform/token/' target='_blank' rel='noopener'>{% trans "request one" %}</a>{% trans " and enter it below." %}</p>
+
+      <div class="form-group row">
+        <label for="airqualityToken" class="col-6 col-form-label">{% trans "AQICN token" %}</label>
+        <div class="col-6">
+          <input id="airqualityToken" name="aqicn_token" type="password" autocomplete="off" class="form-control{% if not config.aqicn_token %} is-invalid{% endif %}" placeholder="{% trans "Your aqicn.org API token" %}" value="{{ config.aqicn_token|default_if_none:'' }}"/>
+          {% if not config.aqicn_token %}<div class="invalid-feedback">{% trans "No token: air quality is unavailable." %}</div>{% endif %}
+        </div>
+      </div>
 
       <div class="form-group row">
         <label for="airqualityLocation" class="col-6 col-form-label">{% trans "Location" %}</label>
@@ -60,6 +69,10 @@
     var resetBtn = form.find('button.reset-button');
     var url = form.attr('action');
     form.find('button.btn-toggle').on('click', function() {
+      saveBtn.removeClass('disabled');
+      resetBtn.removeClass('disabled');
+    });
+    form.find('input').on('input', function() {
       saveBtn.removeClass('disabled');
       resetBtn.removeClass('disabled');
     });

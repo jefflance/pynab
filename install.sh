@@ -355,6 +355,12 @@ echo "Updating data models"
 if [ $upgrade -eq 1 ]; then
   echo "Updating data models - 10/14" > /tmp/pynab.upgrade
 fi
+# Django secret key: unique to this rabbit, generated on first use by
+# nabweb/settings.py and never committed. A daemon running as root may have
+# created it: give it back to the owner so that manage.py can read it.
+if [ -f nabweb/secret_key ]; then
+  sudo chown `id -u`:`id -g` nabweb/secret_key
+fi
 venv/bin/python manage.py migrate
 
 all_locales="-l fr_FR -l de_DE -l en_US -l en_GB -l it_IT -l es_ES -l ja_jp -l pt_BR -l de -l en -l es -l fr -l it -l ja -l pt"

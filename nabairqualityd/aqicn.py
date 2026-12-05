@@ -9,7 +9,6 @@ import logging
 import requests
 
 AQICN_FEED = "http://api.waqi.info/feed/"
-AQICN_TOKEN = "4cf7f445134f3fb69a4c3f0e5001e507a6cc386f"
 
 
 class aqicnError(Exception):
@@ -19,8 +18,9 @@ class aqicnError(Exception):
 class aqicnClient:
     """Client to fetch and parse data from aqicn"""
 
-    def __init__(self, indice, latitude, longitude, update=False):
+    def __init__(self, token, indice, latitude, longitude, update=False):
         """Initialize the client object."""
+        self._token = token
         self._airquality = 0
         self._city = "-"
         self._indice = indice
@@ -31,16 +31,22 @@ class aqicnClient:
 
     def update(self):
         """Fetch new data and format it"""
+        if not self._token:
+            raise aqicnError(
+                "no AQICN token configured: get one at "
+                "https://aqicn.org/data-platform/token/ and enter it "
+                "in the Air quality settings"
+            )
         self._fetch_airquality_data()
 
     def _aqicn_url(self, lat, lon):
         """Select AQICN URL to use"""
         if lat and lon:
             # Use geolocalized API
-            return f"{AQICN_FEED}geo:{lat};{lon}/?token={AQICN_TOKEN}"
+            return f"{AQICN_FEED}geo:{lat};{lon}/?token={self._token}"
         else:
             # fallback to IP-based API
-            return f"{AQICN_FEED}here/?token={AQICN_TOKEN}"
+            return f"{AQICN_FEED}here/?token={self._token}"
 
     def _fetch_airquality_data(self):
         try:
@@ -50,6 +56,9 @@ class aqicnClient:
             raw_data = result.text
             json_data = json.loads(raw_data)
             logging.debug(f"data: {json_data}")
+            if json_data.get("status") != "ok":
+                # e.g. {"status": "error", "data": "Invalid key"}
+                raise aqicnError(f"AQICN API error: {json_data.get('data')}")
             city = json_data["data"]["city"]["name"]
             indice_aqi = json_data["data"]["aqi"]
             if "pm25" in json_data["data"]["iaqi"]:

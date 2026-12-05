@@ -26,6 +26,9 @@ class SettingsView(TemplateView):
         if "visual_airquality" in request.POST:
             visual_airquality = request.POST["visual_airquality"]
             config.visual_airquality = visual_airquality
+        if "aqicn_token" in request.POST:
+            aqicn_token = request.POST["aqicn_token"].strip()
+            config.aqicn_token = aqicn_token if aqicn_token else None
         config.save()
         NabAirqualityd.signal_daemon()
         context = self.get_context_data(**kwargs)

@@ -10,6 +10,8 @@ class Config(singleton_model.SingletonModel):
     localisation = models.JSONField(null=True)
     index_airquality = models.TextField(default="aqi", null=True)
     visual_airquality = models.TextField(default="always", null=True)
+    # Personal aqicn.org API token, entered in the settings page.
+    aqicn_token = models.TextField(null=True, default=None)
 
     # necessaire pour declencher via le site web
     next_performance_date = models.DateTimeField(null=True)

@@ -80,6 +80,7 @@ class NabAirqualityd(NabInfoCachedService):
                 config.visual_airquality,
                 latitude,
                 longitude,
+                config.aqicn_token,
             ),
         )
 
@@ -94,8 +95,16 @@ class NabAirqualityd(NabInfoCachedService):
     async def fetch_info_data(self, config_t):
         if config_t is None:
             return None
-        index_airquality, visual_airquality, latitude, longitude = config_t
-        client = aqicn.aqicnClient(index_airquality, latitude, longitude)
+        (
+            index_airquality,
+            visual_airquality,
+            latitude,
+            longitude,
+            aqicn_token,
+        ) = config_t
+        client = aqicn.aqicnClient(
+            aqicn_token, index_airquality, latitude, longitude
+        )
         try:
             await sync_to_async(client.update)()
         except Exception as err:

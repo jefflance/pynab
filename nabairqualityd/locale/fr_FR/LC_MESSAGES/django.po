@@ -80,6 +80,34 @@ msgstr "demander à votre lapin"
 msgid " by saying such things as <q>What is the air quality today ?</q>."
 msgstr " en disant par exemple <q>Qualité de l'air</q>."
 
+#: templates/nabairqualityd/settings.html:11
+msgid ""
+"Air quality data is provided by aqicn.org, which requires a free personal "
+"API token: "
+msgstr ""
+"Les données de qualité de l'air sont fournies par aqicn.org, qui demande un "
+"jeton d'API personnel et gratuit : "
+
+#: templates/nabairqualityd/settings.html:11
+msgid "request one"
+msgstr "demandez-en un"
+
+#: templates/nabairqualityd/settings.html:11
+msgid " and enter it below."
+msgstr " puis saisissez-le ci-dessous."
+
+#: templates/nabairqualityd/settings.html:14
+msgid "AQICN token"
+msgstr "Jeton AQICN"
+
+#: templates/nabairqualityd/settings.html:16
+msgid "Your aqicn.org API token"
+msgstr "Votre jeton d'API aqicn.org"
+
+#: templates/nabairqualityd/settings.html:17
+msgid "No token: air quality is unavailable."
+msgstr "Aucun jeton : la qualité de l'air n'est pas disponible."
+
 #: templates/nabairqualityd/settings.html:13
 msgid "Location"
 msgstr "Localisation"

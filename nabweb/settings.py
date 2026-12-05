@@ -22,7 +22,41 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/2.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "+m)qk@&t%tlqj@o$jo$&egt34r7yu0fq4v!0o82&b9+b51ppyy"
+# Taken from DJANGO_SECRET_KEY if set, otherwise from a per-rabbit file
+# generated on first use and never committed (see .gitignore).
+SECRET_KEY_FILE = os.path.join(BASE_DIR, "nabweb", "secret_key")
+
+
+def _load_secret_key():
+    key = os.environ.get("DJANGO_SECRET_KEY")
+    if key:
+        return key
+    try:
+        with open(SECRET_KEY_FILE) as f:
+            key = f.read().strip()
+        if key:
+            return key
+    except FileNotFoundError:
+        pass
+    from django.core.management.utils import get_random_secret_key
+
+    # Several daemons may start at once: write to a private temporary file,
+    # then publish it with link(), which fails if another process won.
+    tmp_path = f"{SECRET_KEY_FILE}.{os.getpid()}"
+    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(get_random_secret_key())
+    try:
+        os.link(tmp_path, SECRET_KEY_FILE)
+    except FileExistsError:
+        pass
+    finally:
+        os.unlink(tmp_path)
+    with open(SECRET_KEY_FILE) as f:
+        return f.read().strip()
+
+
+SECRET_KEY = _load_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

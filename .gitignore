@@ -114,3 +114,7 @@ tmp/
 
 # Compound Engineering scratch space
 .context/compound-engineering/
+
+# Django secret key, generated per rabbit by nabweb/settings.py
+nabweb/secret_key
+nabweb/secret_key.*

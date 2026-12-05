@@ -64,7 +64,9 @@ Les tests ont besoin de PostgreSQL (utilisateur `pynab` avec `CREATEDB`, variabl
 ## Secrets et fichiers sensibles
 
 - Ne jamais commiter `.env`, `local_settings.py`, clés, certificats, dumps de base, ni les jetons des utilisateurs (Mastodon, IFTTT, etc.), qui vivent en base PostgreSQL et jamais dans le code.
-- Connus et déjà publics dans l'historique : `SECRET_KEY` Django en dur dans `nabweb/settings.py` et jeton AQICN en dur dans `nabairqualityd/aqicn.py`. N'en ajoutez pas d'autres ; préférez une lecture depuis l'environnement (comme `PG*` dans `settings.py`).
+- `SECRET_KEY` Django : lue depuis `DJANGO_SECRET_KEY`, sinon depuis `nabweb/secret_key`, généré au premier lancement et ignoré par git. L'ancienne clé en dur reste publique dans l'historique : ne pas la réutiliser.
+- Jeton AQICN (qualité de l'air) : propre à chaque utilisateur, saisi dans la page de réglages et stocké en base (`nabairqualityd.Config.aqicn_token`). Les tests qui appellent la vraie API lisent `AQICN_TOKEN` et sont sautés sans lui. L'ancien jeton partagé reste public dans l'historique.
+- Ne jamais écrire de secret en dur : le lire depuis l'environnement (comme `PG*` dans `settings.py`) ou depuis la configuration en base.
 - Les mots de passe `postgres`/`pynab` de `tests.yml` et `Docker/docker-compose.yml` sont des valeurs de test locales, pas des secrets.
 
 ## Base de connaissances (Compound Engineering)
